@@ -17,7 +17,6 @@ from zipfile import is_zipfile
 REPO = "FradSer/Vonli-Releases"
 REPO_ID = 1519606116
 OWNER_ID = 1439628
-API_URL = f"https://api.github.com/repos/{REPO}"
 DOWNLOAD_PREFIX = f"https://github.com/{REPO}/releases/download/"
 DOWNLOAD_HOSTS = {"github.com", "release-assets.githubusercontent.com", "objects.githubusercontent.com"}
 VERSION = r"(?:0|[1-9][0-9]{0,7})(?:\.(?:0|[1-9][0-9]{0,7})){2}"
@@ -62,8 +61,8 @@ class DownloadRedirects(HTTPRedirectHandler):
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
-def request(url: str, hosts: set[str]):
-    redirects = DownloadRedirects(hosts)
+def anonymous_request(url: str):
+    redirects = DownloadRedirects(DOWNLOAD_HOSTS)
     redirects.check_url(url)
     opener = build_opener(redirects)
     req = Request(url, headers={"User-Agent": "Vonli-release-sync", "Accept-Encoding": "identity"})
@@ -71,11 +70,14 @@ def request(url: str, hosts: set[str]):
 
 
 def read_api(path: str) -> dict:
-    with request(f"{API_URL}{path}", {"api.github.com"}) as response:
-        require(response.status == 200, "Unexpected GitHub API response")
-        data = response.read(512 * 1024 + 1)
-        require(len(data) <= 512 * 1024, "GitHub API response exceeds its limit")
-        return json.loads(data)
+    # Use the job's repository quota for metadata, never the runner's shared IP quota.
+    require(path in {"", "/releases/latest"}, "Unexpected metadata endpoint")
+    result = subprocess.run(
+        ["gh", "api", "--hostname", "github.com", f"repos/{REPO}{path}"],
+        capture_output=True, check=True, timeout=40,
+    )
+    require(len(result.stdout) <= 512 * 1024, "GitHub API response exceeds its limit")
+    return json.loads(result.stdout)
 
 
 def image_name(version: str, build: int) -> str:
@@ -145,7 +147,7 @@ def canonical_build(info: dict) -> tuple[int, ...]:
 def download(asset: dict, path: Path) -> None:
     digest = hashlib.sha256()
     total = 0
-    with request(asset["browser_download_url"], DOWNLOAD_HOSTS) as response, path.open("xb") as destination:
+    with anonymous_request(asset["browser_download_url"]) as response, path.open("xb") as destination:
         require(response.status == 200, "The public asset is unavailable")
         DownloadRedirects(DOWNLOAD_HOSTS).check_url(response.geturl())
         for chunk in iter(lambda: response.read(1024 * 1024), b""):
@@ -214,6 +216,7 @@ def verify(event: str, github_output: Path) -> None:
             info, release = read_release()
         require(payload["release"]["id"] == release["release_id"],
                 "Published event does not match the latest stable release")
+    os.environ.pop("GH_TOKEN", None)
     with tempfile.TemporaryDirectory() as directory:
         temporary = Path(directory)
         dmg = temporary / release["dmg"]["name"]
@@ -298,7 +301,7 @@ def main() -> None:
             verify(args.event, args.github_output)
         else:
             sync(os.environ["VERIFIED_METADATA"], os.environ["VERIFIED_RELEASE_ID"], os.environ["VERIFIED_CHECKSUM_DIGEST"])
-    except (OSError, ValueError, KeyError, TypeError, subprocess.CalledProcessError) as error:
+    except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as error:
         # Avoid exposing signed redirect query strings in workflow errors.
         if type(error) is ValueError:
             sys.exit(f"Release sync failed: {error}")

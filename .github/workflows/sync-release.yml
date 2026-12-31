@@ -39,6 +39,8 @@ jobs:
           persist-credentials: false
       - name: Check GitHub digests, Developer ID and notarization
         id: verify
+        env:
+          GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           python3 -B .github/scripts/sync-release.py verify --event "$GITHUB_EVENT_NAME" --github-output "$GITHUB_OUTPUT"
@@ -57,12 +59,14 @@ jobs:
           ref: ${{ needs.verify.outputs.main-sha }}
       - name: Synchronize the download links, version example and manifest
         env:
+          GH_TOKEN: ${{ github.token }}
           VERIFIED_METADATA: ${{ needs.verify.outputs.metadata }}
           VERIFIED_RELEASE_ID: ${{ needs.verify.outputs.release-id }}
           VERIFIED_CHECKSUM_DIGEST: ${{ needs.verify.outputs.checksum-digest }}
         shell: bash
         run: |
           python3 -B .github/scripts/sync-release.py sync
+          unset GH_TOKEN
           git add -- README.md .github/ISSUE_TEMPLATE/01-bug.yml latest.json
           if git diff --cached --quiet; then
             echo "Public release metadata is current."
