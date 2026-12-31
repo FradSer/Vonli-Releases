@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 使用帮助与下载 · Help and downloads
+    url: https://vonli.frad.me/#setup
+    about: 查看安装、服务和权限设置。Find installation and setup instructions.
+  - name: 隐私与音频 · Privacy and audio
+    url: https://vonli.frad.me/privacy
+    about: 了解录音和文字的处理方式及联系渠道。Review how Vonli handles data.

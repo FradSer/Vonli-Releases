@@ -1,0 +1,23 @@
+name: 功能建议 · Feature request
+description: 介绍使用场景和希望改进的体验。Suggest an improvement.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **这里的内容公开可见。** 请使用虚构示例，不要上传 API 密钥、私人录音或转写原文。
+        **Issues are public.** Use fictional examples and omit keys, recordings and private transcripts.
+  - type: textarea
+    id: use-case
+    attributes:
+      label: 使用场景 · What are you trying to do?
+      description: 目前在哪一步遇到了困难？Where does the current workflow fall short?
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: 希望怎样改进 · What would help?
+      description: 可以举一个具体例子。A short example is welcome.
+    validations:
+      required: true
