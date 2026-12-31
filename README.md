@@ -2,7 +2,7 @@
 
 按住右 Option 说话，松开后，Vonli 会把语音转成文字。你可以保留原文，也可以开启自动整理，再把结果填回正在使用的 App。
 
-**[下载 Mac 版](https://github.com/FradSer/Vonli-Releases/releases/download/v0.2.0-22/Vonli-0.2.0-22-arm64.dmg)** · [版本说明与校验文件](https://github.com/FradSer/Vonli-Releases/releases/latest) · [官网](https://vonli.frad.me/) · [隐私与音频](https://vonli.frad.me/privacy)
+**[下载 Mac 版](https://github.com/FradSer/Vonli-Releases/releases/download/v0.2.0-23/Vonli-0.2.0-23-arm64.dmg)** · [版本说明与校验文件](https://github.com/FradSer/Vonli-Releases/releases/latest) · [官网](https://vonli.frad.me/) · [隐私与音频](https://vonli.frad.me/privacy)
 
 适用于搭载 Apple 芯片、运行 macOS 26 或更高版本的 Mac。安装包已使用 Developer ID 签名并通过 Apple 公证。下载无需登录 GitHub。
 
@@ -20,8 +20,8 @@
 
 ## Downloads and support
 
-Vonli turns speech into editable text on Apple silicon Macs running macOS 26 or later. [Download the signed and notarized DMG](https://github.com/FradSer/Vonli-Releases/releases/latest), drag Vonli to Applications, and connect your speech provider. Vonli is free with your own API access. Your provider may charge for usage.
+Vonli turns speech into editable text on Apple silicon Macs running macOS 26 or later. [Download the signed and notarized DMG](https://github.com/FradSer/Vonli-Releases/releases/download/v0.2.0-23/Vonli-0.2.0-23-arm64.dmg), drag Vonli to Applications, and connect your speech provider. Vonli is free with your own API access. Your provider may charge for usage.
 
 [Report a bug or request a feature](https://github.com/FradSer/Vonli-Releases/issues/new/choose) in Chinese or English. Issues are public. Use fictional examples and omit keys, private audio and transcripts.
 
-This repository hosts release notes and feedback forms. GitHub’s automatic source archives contain these files only. Choose the `.dmg` under **Assets** to install Vonli.
+This repository contains download information, feedback forms and release configuration. The Vonli app source stays private. Choose the `.dmg` under **Assets** to install Vonli.
