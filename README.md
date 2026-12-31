@@ -2,7 +2,7 @@
 
 按住右 Option 说话，松开后，Vonli 会把语音转成文字。你可以保留原文，也可以开启自动整理，再把结果填回正在使用的 App。
 
-**[下载 Mac 版](https://github.com/FradSer/Vonli-Releases/releases/download/v0.2.0-20/Vonli-0.2.0-20-arm64.dmg)** · [版本说明与校验文件](https://github.com/FradSer/Vonli-Releases/releases/latest) · [官网](https://vonli.frad.me/) · [隐私与音频](https://vonli.frad.me/privacy)
+**[下载 Mac 版](https://github.com/FradSer/Vonli-Releases/releases/download/v0.2.0-21/Vonli-0.2.0-21-arm64.dmg)** · [版本说明与校验文件](https://github.com/FradSer/Vonli-Releases/releases/latest) · [官网](https://vonli.frad.me/) · [隐私与音频](https://vonli.frad.me/privacy)
 
 适用于搭载 Apple 芯片、运行 macOS 26 或更高版本的 Mac。安装包已使用 Developer ID 签名并通过 Apple 公证。下载无需登录 GitHub。
 
