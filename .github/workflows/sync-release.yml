@@ -1,0 +1,73 @@
+name: Sync release downloads
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-release-downloads
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: Verify published downloads
+    if: >-
+      github.repository == 'FradSer/Vonli-Releases' &&
+      github.repository_id == '1519606116' &&
+      github.repository_owner_id == '1439628' &&
+      github.event.repository.private == false &&
+      github.actor == github.repository_owner &&
+      github.triggering_actor == github.repository_owner &&
+      ((github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+       (github.event_name == 'release' && github.event.release.draft == false &&
+        github.event.release.prerelease == false))
+    runs-on: macos-26
+    timeout-minutes: 6
+    outputs:
+      metadata: ${{ steps.verify.outputs.metadata }}
+      release-id: ${{ steps.verify.outputs.release_id }}
+      checksum-digest: ${{ steps.verify.outputs.checksum_digest }}
+      main-sha: ${{ steps.verify.outputs.main_sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/heads/main
+          persist-credentials: false
+      - name: Check GitHub digests, Developer ID and notarization
+        id: verify
+        shell: bash
+        run: |
+          python3 -B .github/scripts/sync-release.py verify --event "$GITHUB_EVENT_NAME" --github-output "$GITHUB_OUTPUT"
+          echo "main_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  update:
+    name: Update public download metadata
+    needs: verify
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.verify.outputs.main-sha }}
+      - name: Synchronize the download links, version example and manifest
+        env:
+          VERIFIED_METADATA: ${{ needs.verify.outputs.metadata }}
+          VERIFIED_RELEASE_ID: ${{ needs.verify.outputs.release-id }}
+          VERIFIED_CHECKSUM_DIGEST: ${{ needs.verify.outputs.checksum-digest }}
+        shell: bash
+        run: |
+          python3 -B .github/scripts/sync-release.py sync
+          git add -- README.md .github/ISSUE_TEMPLATE/01-bug.yml latest.json
+          if git diff --cached --quiet; then
+            echo "Public release metadata is current."
+            exit 0
+          fi
+          git diff --cached --check
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Sync the verified Vonli release'
+          git push origin HEAD:refs/heads/main
