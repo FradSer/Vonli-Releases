@@ -252,6 +252,18 @@ def render(info: dict) -> None:
         link = f"[{label}]({image_url(version, build)})"
         readme = readme[:previous.start()] + link + readme[previous.end():]
 
+    # Keep the build label and its checksum next to the primary download link.
+    latest = f"https://github.com/{REPO}/releases/latest"
+    combined = f"[版本说明与校验文件]({latest})"
+    summary = (f"[{version} (Build {build})]({latest}) · "
+               f"[SHA-256]({image_url(version, build)}.sha256)")
+    published = (rf"\[{VERSION} \(Build {BUILD}\)\]\({re.escape(latest)}\) · "
+                 rf"\[SHA-256\]\({re.escape(DOWNLOAD_PREFIX)}v{VERSION}-{BUILD}/"
+                 rf"Vonli-{VERSION}-{BUILD}-arm64\.dmg\.sha256\)")
+    formats = (re.escape(combined), published)
+    readme, count = re.subn("|".join(formats), lambda _: summary, readme)
+    require(count == 1, "Expected one release summary in the README")
+
     template = BUG_FORM.read_text(encoding="utf-8")
     placeholder = rf"^( +placeholder: Vonli )({VERSION}) \(({BUILD})\)(, macOS [^\r\n]+)$"
     template, matches = re.subn(placeholder, lambda m: f"{m[1]}{version} ({build}){m[4]}", template, flags=re.M)
