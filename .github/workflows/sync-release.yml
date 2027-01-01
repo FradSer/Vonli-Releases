@@ -31,13 +31,14 @@ jobs:
       metadata: ${{ steps.verify.outputs.metadata }}
       release-id: ${{ steps.verify.outputs.release_id }}
       checksum-digest: ${{ steps.verify.outputs.checksum_digest }}
+      tag-sha: ${{ steps.verify.outputs.tag_sha }}
       main-sha: ${{ steps.verify.outputs.main_sha }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: refs/heads/main
           persist-credentials: false
-      - name: Check GitHub digests, Developer ID and notarization
+      - name: Check the release tag, digests, Developer ID and notarization
         id: verify
         env:
           GH_TOKEN: ${{ github.token }}
@@ -57,21 +58,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.verify.outputs.main-sha }}
+          persist-credentials: false
       - name: Synchronize the download links, version example and manifest
         env:
           GH_TOKEN: ${{ github.token }}
           VERIFIED_METADATA: ${{ needs.verify.outputs.metadata }}
           VERIFIED_RELEASE_ID: ${{ needs.verify.outputs.release-id }}
           VERIFIED_CHECKSUM_DIGEST: ${{ needs.verify.outputs.checksum-digest }}
+          VERIFIED_TAG_SHA: ${{ needs.verify.outputs.tag-sha }}
+          VERIFIED_MAIN_SHA: ${{ needs.verify.outputs.main-sha }}
         shell: bash
-        run: |
-          python3 -B .github/scripts/sync-release.py sync
-          unset GH_TOKEN
-          git add -- README.md .github/ISSUE_TEMPLATE/01-bug.yml latest.json
-          if git diff --cached --quiet; then
-            echo "Public release metadata is current."
-            exit 0
-          fi
-          git diff --cached --check
-          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Sync the verified Vonli release'
-          git push origin HEAD:refs/heads/main
+        run: python3 -B .github/scripts/sync-release.py sync --commit-verified-main "$VERIFIED_MAIN_SHA"
