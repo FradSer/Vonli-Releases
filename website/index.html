@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Vonli 是一款 Mac 语音输入工具。连接自己的 API 即可免费使用，支持中英文转写和按需整理。">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; img-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>Vonli · Mac 语音输入</title>
+  <link rel="icon" href="icon.png">
+  <script src="demo.js" integrity="sha384-hZSSHiNv5xmz6tGnctZwKowGZyWhDNzLJm3W8MbQwsc3d9VH74I4y45YZYIUF0aB" defer></script>
+  <style>
+    :root { color-scheme: light dark; --paper: #fbfaf8; --ink: #222326; --soft: #606065; --line: #deddd8; --blue: #135bb3 }
+    @media (prefers-color-scheme: dark) {
+      :root { --paper: #18181a; --ink: #f6f5f3; --soft: #b9b9bf; --line: #39393d; --blue: #86baff }
+    }
+    * { box-sizing: border-box }
+    ::selection { background: #bfdcfa; color: #142337 }
+    [hidden] { display: none !important }
+    button { font: inherit; cursor: pointer }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+    body { margin: 0 auto; padding: 0 clamp(22px, 6vw, 94px); max-width: 1360px; color: var(--ink); background: var(--paper);
+      font: 16px/1.65 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; -webkit-font-smoothing: antialiased }
+    a { color: var(--blue); text-underline-offset: .24em }
+    button:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px solid var(--blue); outline-offset: 5px }
+    a:hover { text-decoration: underline }
+    h1, h2, p, figure { margin: 0 }
+    header, footer, nav, .brand, .download, .player, .controls, .result-label { display: flex; align-items: center }
+    header, footer { justify-content: space-between; gap: 14px; padding: 26px 0 }
+    .brand { gap: 8px; font-size: 23px; font-weight: 650; letter-spacing: -.7px; line-height: 1 }
+    .brand img { width: 46px; height: auto; margin-left: -4px }
+    nav { gap: clamp(13px, 3vw, 36px) }
+    nav a, footer a { text-decoration: none; color: inherit }
+    nav, footer, .meta, details { font-size: 14px; color: var(--soft) }
+    .hero { display: grid; grid-template-columns: 0.85fr 1.15fr; gap: clamp(32px, 5vw, 82px); align-items: center;
+      padding: clamp(34px, 5.4vw, 80px) 0 clamp(52px, 7vw, 106px) }
+    h1 { margin: 0 0 22px; font-size: clamp(42px, 4.85vw, 68px); font-weight: 680; line-height: 1.16;
+      letter-spacing: -.03em; white-space: nowrap }
+    .intro { color: var(--soft); font-size: 17px; max-width: 24em; line-height: 1.8; text-wrap: pretty }
+    kbd { white-space: nowrap; border-radius: 5px; padding: 1px 6px; border: 1px solid var(--line);
+      box-shadow: 0 1px var(--line); font: 500 .9em -apple-system, BlinkMacSystemFont, sans-serif; color: var(--ink) }
+    .download { margin: 28px 0 14px; background: var(--ink); padding: 14px 25px; width: fit-content; gap: 10px;
+      border-radius: 100px; color: var(--paper); text-decoration: none; font-weight: 550; line-height: 1.5 }
+    .download:hover { opacity: .84; text-decoration: none }
+    .meta { margin-top: 5px; line-height: 1.6 }
+    .demo { position: relative; isolation: isolate; overflow: hidden; display: grid; gap: 16px; align-content: center;
+      padding: 40px clamp(26px, 4vw, 66px) 54px; border-radius: 28px; min-height: 486px; color: #28282a; background: #b3a39a }
+    .surface { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; object-position: 53% 50% }
+    .capsule { justify-self: center; display: block; width: 168px; height: 70px; filter: drop-shadow(0 7px 8px #2a192833) }
+    .demo:not([data-stage]) .capsule { background: url(capsule.webp) top left / 1200% 1500% no-repeat }
+    .paper { position: relative; overflow: hidden; background: rgba(255,254,252,.92); border-radius: 16px;
+      box-shadow: 0 14px 38px #291b2326; padding: 14px clamp(20px, 2vw, 32px) 24px }
+    .player { justify-content: space-between; gap: 6px; min-height: 44px }
+    .player, .result-label { font-size: 14px; font-weight: 560; color: #5e5958 }
+    .controls { gap: 2px; margin-right: -10px }
+    .controls button { color: #413b39; width: 44px; height: 44px; display: grid; place-items: center;
+      background: transparent; border: 0; border-radius: 50%; padding: 0; transition: background-color .14s }
+    .controls button:hover { background: #382e2610 }
+    .controls button:active { background: #382e2622 }
+    .controls button:focus-visible { outline-color: #165fb2; outline-offset: -3px }
+    .controls svg { width: 18px; height: 18px; flex: none }
+    #toggle svg > * { transition: opacity .13s ease-out }
+    #toggle .play, #toggle .next, .paused #toggle .pause { opacity: 0 }
+    .paused #toggle .play { opacity: 1 }
+    .quote, .output { font-size: clamp(16px, 1.38vw, 20px); line-height: 1.65; min-height: 3.3em; overflow-wrap: anywhere }
+    .quote { margin-top: 5px; color: #4e4743 }
+    .quote, .output, .result-label { opacity: var(--text-opacity, 1) }
+    .paused .quote, .paused .output, .paused .result-label { opacity: 1 }
+    .quote, .output, .line { font-variant-numeric: tabular-nums }
+    .quote s { color: #855339; text-decoration-thickness: 1.5px }
+    .quote [data-cut] { position: relative; white-space: nowrap }
+    .quote [data-cut]::after { content: ""; position: absolute; inset: 50% 0 auto; height: 1.5px;
+      transform-origin: left; transform: scaleX(var(--cut,0)); background: #a1522e }
+    .result-label { margin-top: 18px; padding-top: 18px; border-top: 1px solid #26232626; color: #145aa4; gap: 7px }
+    .result-label svg { width: 17px; height: 17px }
+    .output { font-weight: 560; margin-top: 7px; display: grid; align-items: start }
+    .output > * { grid-area: 1 / 1 }
+    .output .hint { font-size: 15px; color: #5e5958; font-weight: 400 }
+    .line { display: block; height: 2px; position: absolute; bottom: 0; left: 0; width: 100%; background: #2364ad;
+      transform: scaleX(0); transform-origin: left }
+    @media (prefers-reduced-motion: reduce) {
+      .controls button, #toggle svg > * { transition: none }
+      .paused #toggle .play { opacity: 0 }
+      .paused #toggle .next { opacity: 1 }
+      .line { display: none }
+    }
+    .features { padding: 36px 0; display: grid; grid-template-columns: repeat(3, 1fr); border-block: 1px solid var(--line); gap: 5vw }
+    h2 { font-size: 19px; font-weight: 600; margin-bottom: 8px }
+    .features p { color: var(--soft); font-size: 15px; line-height: 1.85 }
+    .roadmap { color: var(--soft); font-size: 15px; padding-top: 20px }
+    summary { cursor: pointer; color: var(--ink); width: fit-content; margin: 12px 0 4px }
+    code { word-break: break-all; font-size: 12px; line-height: 1.35 }
+    footer { flex-wrap: wrap; padding-bottom: 36px }
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; padding-top: 32px; gap: 38px }
+      .intro { max-width: none }
+      .demo { min-height: 0; padding: 24px 8% 42px }
+      .features { grid-template-columns: 1fr; gap: 24px }
+      body { max-width: 720px }
+      h1 { font-size: clamp(34px, 9.2vw, 58px) }
+    }
+    @media (max-width: 510px) {
+      header { padding: 18px 0 }
+      .brand { font-size: 21px; gap: 4px }
+      .brand img { width: 40px }
+      .hero { padding: 24px 0 40px }
+      .demo { padding: 16px 14px 26px; gap: 6px; border-radius: 21px }
+      .paper { padding: 10px 17px 19px }
+      .result-label { margin-top: 13px; padding-top: 14px }
+      .capsule { width: 144px; height: 60px }
+      .intro { font-size: 16px }
+      .meta, nav, footer { font-size: 13px }
+    }
+    @media (max-width: 360px) {
+      .quote, .output { min-height: 4.95em }
+      nav { gap: 10px }
+      header { flex-wrap: wrap }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand"><img src="icon.png" alt="" width="46" height="46">Vonli</div>
+    <nav aria-label="帮助"><a href="#setup">如何使用</a><a href="privacy.html">隐私与音频</a><a href="https://github.com/FradSer/Vonli-Releases/issues/new/choose">反馈问题</a></nav>
+  </header>
+  <main>
+    <section class="hero" aria-labelledby="headline">
+      <div>
+        <h1 id="headline">开口就好，<br>自动整理成文。</h1>
+        <p class="intro">按住 <kbd>右 Option</kbd> 说话，松开后在线转写。Vonli 可以帮你去掉口头语、补齐标点，再把文字填回原来的输入框。</p>
+        <a class="download" href="https://github.com/FradSer/Vonli-Releases/releases/download/v0.2.0-23/Vonli-0.2.0-23-arm64.dmg" download>
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
+          从 GitHub 下载 Mac 版
+        </a>
+        <p class="meta">macOS 26 或更高版本 · Apple 芯片 · 3.30 MB</p>
+        <p class="meta">自带 API 即可免费使用 Vonli。模型服务商可能按用量收费。</p>
+        <p class="meta">已使用 Developer ID 签名并通过 Apple 公证。</p>
+        <details>
+          <summary>版本与下载校验</summary>
+          <p>Vonli 0.2.0 (23) · <a href="https://github.com/FradSer/Vonli-Releases/releases/download/v0.2.0-23/Vonli-0.2.0-23-arm64.dmg.sha256" download>下载 SHA-256 校验文件</a></p>
+          <code>4befc3947e69a700f81b1166b0821e018b3d904ba83432eb7c8f6fc83272c487</code>
+        </details>
+      </div>
+      <figure class="demo" aria-label="Vonli 口述整理演示">
+        <img class="surface" src="welcome.jpg" width="1512" height="666" alt="">
+        <img class="frames" src="capsule.webp" alt="" hidden>
+        <canvas class="capsule" width="288" height="120" aria-hidden="true"></canvas>
+        <div class="paper">
+          <div class="player">
+            <span>口述示例</span>
+            <div class="controls" hidden>
+              <button type="button" id="toggle" title="暂停演示" aria-label="暂停演示">
+                <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                  <g class="pause"><rect x="4" y="3" width="4" height="14" rx="1.3"/><rect x="12" y="3" width="4" height="14" rx="1.3"/></g>
+                  <path class="play" d="M5 3.8a1 1 0 0 1 1.52-.85l10.1 6.2a1 1 0 0 1 0 1.7l-10.1 6.2A1 1 0 0 1 5 16.2Z"/>
+                  <path class="next" d="M4 10h12m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+              <button type="button" id="replay" title="重新播放" aria-label="重新播放">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 8a7 7 0 1 1 .7 6M3 3v5h5"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+          <p class="sr-only">口述“嗯，明天下午三点开会，预算是 ¥99，请提前确认。”整理后填入“明天下午三点开会，预算是 ¥99，请提前确认。”</p>
+          <div aria-hidden="true">
+            <p class="quote"><s>嗯，</s>明天下午三点开会，预算是 ¥99，请提前确认。</p>
+            <div class="result-label">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16 5 8 14l-4-4"/>
+              </svg>
+              <span>整理后</span>
+            </div>
+            <p class="output"><span class="hint" hidden>松开右 Option 后开始转写</span><span class="result">明天下午三点开会，预算是 ¥99，请提前确认。</span></p>
+          </div>
+          <span class="line" aria-hidden="true"></span>
+        </div>
+      </figure>
+    </section>
+    <section class="features" id="setup" aria-label="如何使用">
+      <div>
+        <h2>配置在线服务</h2>
+        <p>默认使用 OpenAI API，也可连接自定义兼容服务或阿里云百炼。文字整理可单独选用 Claude。密钥存于本机钥匙串。</p>
+      </div>
+      <div>
+        <h2>说中文或英文</h2>
+        <p>允许麦克风后，每次可录制 60 秒。录音交给你选择的服务转写。文字整理可自动进行，也可按需启动。</p>
+      </div>
+      <div>
+        <h2>选择填入方式</h2>
+        <p>在 macOS 27.3 及以上版本，可分别设置右 Option 和允许填入的 App。也可以只用麦克风，在窗口录音后手动粘贴。</p>
+      </div>
+    </section>
+    <p class="roadmap">Vonli 托管的语音转写（ASR）和文字整理（LLM）服务正在规划中。</p>
+  </main>
+  <footer>
+    <span>Vonli 0.2.0 · Build 23 · 独立发行版</span>
+    <a href="mailto:hey@frad.me">联系支持</a>
+  </footer>
+</body>
+</html>

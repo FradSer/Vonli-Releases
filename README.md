@@ -26,4 +26,10 @@ Vonli turns speech into editable text on Apple silicon Macs running macOS 26 or 
 
 [Report a bug or request a feature](https://github.com/FradSer/Vonli-Releases/issues/new/choose) in Chinese or English. Issues are public. Use fictional examples and omit keys, private audio and transcripts.
 
-This repository contains download information, feedback forms and release configuration. The Vonli app source stays private. Choose the `.dmg` under **Assets** to install Vonli.
+Choose the `.dmg` under **Assets** to install Vonli. The macOS app source stays private.
+
+## Website
+
+[官网静态文件](website/) 包含首页、听写演示和隐私页。新版通过验证后，下载链接、版本号、文件大小和 SHA-256 会一起更新。
+
+[View the live site](https://vonli.frad.me/) or [browse the static files](website/). To preview the site locally, run `python3 -m http.server 8000 --bind 127.0.0.1 --directory website` from the repository root and open [localhost](http://127.0.0.1:8000/). The demo uses sample text and never records audio.

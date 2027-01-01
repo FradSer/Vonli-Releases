@@ -188,9 +188,38 @@ class MetadataTests(unittest.TestCase):
         self.assertEqual(readme.count(f"[验证标签签名]({tag_url})"), 1)
         self.assertEqual(readme.count(f"[Verify the release tag signature]({tag_url})"), 1)
 
+    def test_site_updates_both_downloads_version_size_and_checksum_together(self) -> None:
+        page = Path("website/index.html")
+        self.assertIn(page, sync_release.METADATA_FILES)
+        new = {**self.next_release, "size": 5_230_000, "sha256": "a" * 64}
+        sync_release.render(new)
+        html = page.read_text(encoding="utf-8")
+        version, build = new["version"], new["build"]
+        link = sync_release.image_url(version, build)
+        self.assertEqual(html.count(f'href="{link}"'), 1)
+        self.assertEqual(html.count(f'href="{link}.sha256"'), 1)
+        self.assertIn(f"Vonli {version} ({build})", html)
+        self.assertIn(f"Vonli {version} · Build {build}", html)
+        self.assertIn("5.23 MB", html)
+        self.assertIn(f"<code>{new['sha256']}</code>", html)
+        self.assertNotIn(sync_release.image_url(self.current["version"], self.current["build"]), html)
+        sync_release.render(new)
+        self.assertEqual(page.read_text(encoding="utf-8"), html)
+
+    def test_stale_page_aborts_before_updating_any_files(self) -> None:
+        page = Path("website/index.html")
+        self.assertIn(page, sync_release.METADATA_FILES)
+        original = page.read_text(encoding="utf-8")
+        for invalid in (original.replace("<code>", "<pre>"), original + original):
+            page.write_text(invalid, encoding="utf-8")
+            before = {path: path.read_bytes() for path in sync_release.METADATA_FILES}
+            with self.assertRaisesRegex(ValueError, "website"):
+                sync_release.render(self.next_release)
+            self.assertEqual(before, {path: path.read_bytes() for path in sync_release.METADATA_FILES})
+
     def test_commit_sends_only_changed_allowed_files_with_the_verified_main_oid(self) -> None:
         sync_release.render(self.next_release)
-        status = b" M README.md\0 M .github/ISSUE_TEMPLATE/01-bug.yml\0 M latest.json\0"
+        status = b" M README.md\0 M .github/ISSUE_TEMPLATE/01-bug.yml\0 M latest.json\0 M website/index.html\0"
         with patch.object(sync_release.subprocess, "check_output", side_effect=[MAIN_SHA + "\n", status]), \
              patch.object(sync_release.subprocess, "run", return_value=SimpleNamespace(stdout=json.dumps(self.response))) as run, \
              contextlib.redirect_stdout(io.StringIO()):
@@ -215,7 +244,8 @@ class MetadataTests(unittest.TestCase):
         run.assert_not_called()
 
     def test_commit_refuses_to_upload_unexpected_files_or_another_main(self) -> None:
-        for head, status in ((MAIN_SHA, b"?? secrets.txt\0"), (TAG_TARGET, b" M README.md\0")):
+        for head, status in ((MAIN_SHA, b"?? secrets.txt\0"), (MAIN_SHA, b" M website/demo.js\0"),
+                             (TAG_TARGET, b" M README.md\0")):
             with self.subTest(head=head, status=status), \
                  patch.object(sync_release.subprocess, "check_output", side_effect=[head + "\n", status]), \
                  patch.object(sync_release.subprocess, "run") as run:

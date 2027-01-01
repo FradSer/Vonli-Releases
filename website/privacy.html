@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vonli 直发版 · 隐私与音频</title>
+<style>
+:root{color-scheme:light dark}body{font:17px/1.72 -apple-system,BlinkMacSystemFont,sans-serif;max-width:42em;margin:5vh auto;padding:0 1.5em 2em}h1,h2{line-height:1.32;text-wrap:balance}h2{font-size:1.18em;margin-top:1.85em}a{color:LinkText}small{opacity:.75}
+</style>
+<main>
+<h1>Vonli 直发版的隐私与音频</h1>
+<small>适用于 Vonli 0.2.0 直发版 · 2026 年 12 月 31 日</small>
+<p>新配置默认使用 OpenAI API，也可选择阿里云百炼北京地域或自定义兼容服务。已同意在线处理的旧版百炼配置可继续使用。文字整理默认沿用转写服务，也可单独配置，包括 Anthropic 的 Claude。保存配置前需同意在线处理，变更服务商或地址时需重新确认。所需的模型账户、密钥和额度由你自行准备。</p>
+<h2>什么时候发送数据</h2>
+<p>开始录音后，Vonli 在内存中暂存最多 60 秒声音，并在本机计算动画所需的音量。松开快捷键、点击结束或达到时限时，录音和所选语言直接发往你配置的转写服务。录音阶段取消会丢弃录音。收到系统或屏幕休眠、用户会话切换通知时，Vonli 会停止当前操作。请求发出后再取消，只能停止后续处理，无法撤回已经发送的数据。</p>
+<p>开启自动整理时，Vonli 会将转写文字先在本机做基础清理，再发往你配置的文字整理服务。关闭自动整理后，只有点击“在线整理”才会发送编辑框中的文字。选择“仅转写”后，Vonli 不会发送文字整理请求。Claude 仅用于文字整理，使用组织级密钥时也会收到你填写的工作区 ID。请勿录入不宜交由在线服务处理的内容，并在录入他人声音前取得必要许可。</p>
+<p>Vonli 直接连接你配置的服务。服务会收到对应的请求内容、连接信息及该服务所需的凭据。保存新百炼密钥时，Vonli 会向百炼查询模型列表以核验密钥。连接使用 HTTPS，本机回环地址也可使用 HTTP。自定义服务无需鉴权时可留空密钥。每次调用只使用对应配置，服务切换由你在设置中完成。</p>
+<p>数据处理和保存期限取决于所选服务的条款。可查阅 <a href="https://developers.openai.com/api/docs/guides/your-data">OpenAI API 数据控制</a>、<a href="https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data">Anthropic API 数据保存说明</a>、<a href="https://www.aliyun.com/terms">阿里云条款</a>及自定义服务的隐私政策。</p>
+<h2>Mac 上保留什么</h2>
+<p>Vonli 不把录音写入音频文件，不创建转写历史库。转写内容留在当前窗口，清除、下一次转写成功或退出时从窗口移除。应用会保存偏好、同意记录和每日次数、字数、时长统计。密钥仅保存在本机钥匙串。在“设置 → 在线服务”中可撤回同意并移除密钥。已复制的文字仍可留在系统剪贴板及你使用的其他应用中。</p>
+<h2>可选权限与剪贴板</h2>
+<p>只允许麦克风即可在窗口中录音，手动复制和粘贴。跨应用听写是可选功能。你可以随时在“系统设置 → 隐私与安全”中调整或撤销权限。</p>
+<p>在 macOS 27.3 及以上版本，可为右 Option 等单个修饰键启用“输入监控”。这项系统权限允许观察其他 App 中的按键。Vonli 只在本机判断快捷键、按键冲突和取消操作，不保存或上传你的按键记录。只监听时按键仍会传给前台 App。</p>
+<p>在“系统与 App 保护覆盖”中，可以只允许 Vonli 控制你选择的 App。该权限允许控制目标 App，范围大于填入文字。请只选需要的 App。整机控制会授予广泛的数据访问与操作能力，使用 Vonli 无需授予整机控制。</p>
+<p>自动填入前会检查前台应用、窗口标识和位置、焦点控件、安全输入状态及输入事件计数。Vonli 不读取其他应用输入框中的文字。在没有发送按键权限时，Vonli 尝试向支持的输入框插入文字，替换当前选区，不使用剪贴板。不支持写入或无法确认目标时，可在本次转写中手动复制。</p>
+<p>若已有发送按键权限，Vonli 可使用全局快捷键并模拟粘贴。较早系统的相关权限名为“辅助功能”或“设备控制和数据访问”。模拟粘贴时，Vonli 在内存中暂存可恢复的剪贴板内容，并在粘贴后尝试还原。关闭自动填入时，转写结果会复制到剪贴板供手动粘贴。</p>
+<h2>服务与支持</h2>
+<p>自带 API 即可免费使用 Vonli。模型服务商可能按用量收费。Vonli 托管的语音转写（ASR）和文字整理（LLM）服务正在规划中。</p>
+<p>如需帮助，请联系 <a href="mailto:hey@frad.me">hey@frad.me</a>。请勿在邮件中附上密钥或私密录音。</p>
+</main>
+</html>

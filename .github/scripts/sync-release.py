@@ -32,7 +32,8 @@ TEAM_ID = "GTL29ANKNP"
 README = Path("README.md")
 BUG_FORM = Path(".github/ISSUE_TEMPLATE/01-bug.yml")
 MANIFEST = Path("latest.json")
-METADATA_FILES = (README, BUG_FORM, MANIFEST)
+HOMEPAGE = Path("website/index.html")
+METADATA_FILES = (README, BUG_FORM, MANIFEST, HOMEPAGE)
 SOURCE_SUFFIXES = {".swift", ".swiftinterface", ".metal", ".air", ".mm", ".cpp", ".h", ".hpp", ".p8", ".p12", ".pem"}
 
 
@@ -272,13 +273,31 @@ def verify(event: str, github_output: Path) -> None:
     print(f"Verified public Vonli {info['version']} ({info['build']}) on GitHub")
 
 
+def website_fields(info: dict) -> tuple[str, ...]:
+    version, build = info["version"], info["build"]
+    link = image_url(version, build)
+    return (
+        f'href="{link}"',
+        f'href="{link}.sha256"',
+        f"Vonli {version} ({build})",
+        f"Vonli {version} · Build {build}",
+        f'{info["size"] / 1_000_000:.2f} MB</p>',
+        f'<code>{info["sha256"]}</code>',
+    )
+
+
 def render(info: dict) -> None:
     candidate = canonical_build(info)
-    if MANIFEST.exists():
-        current = json.loads(MANIFEST.read_text(encoding="utf-8"))
-        current_build = canonical_build(current)
-        require(candidate >= current_build, "A release cannot replace newer download metadata")
-        require(candidate != current_build or info == current, "Published build metadata changed")
+    current = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    current_build = canonical_build(current)
+    require(candidate >= current_build, "A release cannot replace newer download metadata")
+    require(candidate != current_build or info == current, "Published build metadata changed")
+
+    # Only replace fields that still match the last verified manifest.
+    homepage = HOMEPAGE.read_text(encoding="utf-8")
+    for old, new in zip(website_fields(current), website_fields(info), strict=True):
+        require(homepage.count(old) == 1, "The website does not match latest.json")
+        homepage = homepage.replace(old, new)
 
     readme = README.read_text(encoding="utf-8")
     version, build = info["version"], info["build"]
@@ -319,6 +338,7 @@ def render(info: dict) -> None:
 
     README.write_text(readme, encoding="utf-8")
     BUG_FORM.write_text(template, encoding="utf-8")
+    HOMEPAGE.write_text(homepage, encoding="utf-8")
     MANIFEST.write_text(json.dumps(info, indent=2) + "\n", encoding="utf-8")
 
 
